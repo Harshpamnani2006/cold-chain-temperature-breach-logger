@@ -1,0 +1,148 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+using namespace std;
+
+struct Reading
+{
+    string time;
+    float temp;
+    string door;
+};
+
+class ColdChainLogger
+{
+    Reading r[100];
+    int count = 0;
+
+public:
+
+    void addReading()
+    {
+        Reading a;
+
+        cout << "\nEnter time: ";
+        cin >> a.time;
+
+        cout << "Enter temperature: ";
+        cin >> a.temp;
+
+        if (cin.fail())
+        {
+            cout << "Invalid temperature!\n";
+            cin.clear();
+            cin.ignore(1000, '\n');
+            return;
+        }
+
+        cout << "Enter door state: ";
+        cin >> a.door;
+
+        if (a.temp < -50 || a.temp > 50)
+        {
+            cout << "Invalid reading!\n";
+            return;
+        }
+
+        ofstream fout("temps.txt", ios::app);
+
+        if (fout.is_open())
+        {
+            fout << a.time << " "
+                 << a.temp << " "
+                 << a.door << endl;
+
+            fout.close();
+
+            cout << "\nReading saved successfully\n";
+        }
+        else
+        {
+            cout << "File not found!\n";
+        }
+    }
+
+    void report()
+    {
+        ifstream fin("temps.txt");
+
+        if (!fin)
+        {
+            cout << "\nNo data found!\n";
+            return;
+        }
+
+        string t, d;
+        float temp;
+
+        count = 0;
+
+        cout << "\n----- Temperature Breach Report -----\n";
+
+        while (fin >> t >> temp >> d)
+        {
+            if (temp < -5 || temp > 8)
+            {
+                cout << "\nTime: " << t;
+                cout << "\nTemperature: " << temp;
+                cout << "\nDoor: " << d;
+
+                r[count].time = t;
+                r[count].temp = temp;
+                r[count].door = d;
+
+                count++;
+
+                cout << "\nBreach Duration: Not available\n";
+                cout << "-------------------------\n";
+            }
+        }
+
+        fin.close();
+
+        cout << "\nTotal Breaches: " << count << endl;
+
+        if (count == 0)
+        {
+            cout << "No breach found!\n";
+        }
+    }
+};
+
+int main()
+{
+    ColdChainLogger obj;
+    int ch;
+
+    do
+    {
+        cout << "\n===== COLD CHAIN LOGGER =====\n";
+        cout << "1. Add Reading\n";
+        cout << "2. Show Report\n";
+        cout << "3. Exit\n";
+
+        cout << "Enter your choice: ";
+        cin >> ch;
+
+        switch (ch)
+        {
+            case 1:
+                obj.addReading();
+                break;
+
+            case 2:
+                obj.report();
+                break;
+
+            case 3:
+                cout << "Thank you!\n";
+                break;
+
+            default:
+                cout << "Wrong choice!\n";
+        }
+
+    } while (ch != 3);
+
+    return 0;
+}
